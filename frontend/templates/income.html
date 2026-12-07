@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Income{% endblock %}
+{% block content %}
+<section class="panel">
+  <h3>Record income</h3>
+  <form method="post" class="form-grid-3">
+    <label class="field">
+      <span>Amount ({{ currency }})</span>
+      <input type="number" name="amount" step="0.01" min="0.01" placeholder="e.g. 30000" required value="{{ form.get('amount','') }}">
+    </label>
+    <label class="field">
+      <span>Source</span>
+      <input type="text" name="source" placeholder="e.g. Salary, Business, Side hustle" value="{{ form.get('source','') }}">
+    </label>
+    <label class="field">
+      <span>Date received</span>
+      <input type="date" name="entry_date" value="{{ form.get('entry_date','') }}" required>
+    </label>
+    <div class="form-actions"><button type="submit" class="btn btn-primary">Add income</button></div>
+  </form>
+</section>
+
+<section class="panel">
+  <h3>Recorded income</h3>
+  {% if not incomes %}
+  <p>No income recorded yet.</p>
+  {% else %}
+  <table class="data-table">
+    <thead><tr><th>Date</th><th>Source</th><th>Amount</th><th></th></tr></thead>
+    <tbody>
+      {% for i in incomes %}
+      <tr>
+        <td>{{ i.entry_date }}</td>
+        <td>{{ i.source }}</td>
+        <td>{{ currency }} {{ "%.0f"|format(i.amount) }}</td>
+        <td><form method="post" action="{{ url_for('delete_income', income_id=i.id) }}" onsubmit="return confirm('Delete this entry?');"><button type="submit" class="link-danger">Delete</button></form></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+  var d = document.querySelector('input[name=entry_date]');
+  if (d && !d.value) { d.valueAsDate = new Date(); }
+</script>
+{% endblock %}

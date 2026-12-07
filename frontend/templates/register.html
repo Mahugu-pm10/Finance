@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<section class="auth-card-wrap">
+  <div class="auth-card">
+    <h1>Create your account</h1>
+    <p class="auth-sub">Takes under a minute. You can record your income right after.</p>
+    <form method="post" novalidate>
+      <label class="field">
+        <span>Full name</span>
+        <input type="text" name="full_name" value="{{ form.get('full_name', '') }}" placeholder="e.g. Mercy Njeri" required>
+      </label>
+      <label class="field">
+        <span>Username</span>
+        <input type="text" name="username" value="{{ form.get('username', '') }}" placeholder="e.g. mercy" required>
+      </label>
+      <label class="field">
+        <span>Password</span>
+        <input type="password" name="password" minlength="4" required>
+      </label>
+      <label class="field">
+        <span>Confirm password</span>
+        <input type="password" name="confirm_password" minlength="4" required>
+      </label>
+      <button type="submit" class="btn btn-primary btn-block">Create account</button>
+    </form>
+    <p class="auth-switch">Already registered? <a href="{{ url_for('login') }}">Log in</a></p>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Kiasi{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-text">
+    <h1>Know where your money goes.</h1>
+    <p class="hero-lead">
+      Record your income and daily expenses and Kiasi categorises them automatically, flags
+      overspending and unusual transactions, forecasts next month, and answers real questions
+      about your own money - not generic budgeting tips.
+    </p>
+    <div class="hero-actions">
+      <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">Create your account</a>
+      <a href="#demo" class="btn btn-ghost btn-lg">Try a demo account</a>
+    </div>
+  </div>
+
+  <div class="hero-sample">
+    <div class="sample-card">
+      <div class="sample-row"><span>Monthly income</span><strong>KSh 30,000</strong></div>
+      <div class="sample-bar"><div class="sample-bar-food" style="width:40%"></div><div class="sample-bar-transport" style="width:26.7%"></div><div class="sample-bar-ent" style="width:23.3%"></div></div>
+      <div class="sample-legend">
+        <span><i class="dot dot-food"></i>Food KSh 12,000</span>
+        <span><i class="dot dot-transport"></i>Transport KSh 8,000</span>
+        <span><i class="dot dot-ent"></i>Entertainment KSh 7,000</span>
+      </div>
+      <p class="sample-verdict">KSh 3,000 left (10% savings rate) - below the usual 20% guideline.
+        Entertainment is 23% of income, above the typical 10% benchmark.</p>
+    </div>
+  </div>
+</section>
+
+<section class="feature-row">
+  <div class="feature">
+    <span class="feature-tag">Tracking</span>
+    <h3>Automatic categorisation</h3>
+    <p>Type "Naivas groceries" or "matatu fare" and Kiasi assigns the right category on its own -
+      correctable any time.</p>
+  </div>
+  <div class="feature">
+    <span class="feature-tag">Detection</span>
+    <h3>Flags what's unusual, not just what's big</h3>
+    <p>A category spending jump is compared against your own history; a single large transaction
+      is compared against your own typical transaction size in that category.</p>
+  </div>
+  <div class="feature">
+    <span class="feature-tag">Forecasting</span>
+    <h3>Projects next month honestly</h3>
+    <p>A transparent trend through your recorded months, with a stated confidence level - never
+      a guaranteed figure.</p>
+  </div>
+  <div class="feature">
+    <span class="feature-tag">Conversation</span>
+    <h3>Answers in plain language</h3>
+    <p>"Can I afford a laptop next month?" gets asked back for a price if you didn't give one, then
+      answered from your real numbers.</p>
+  </div>
+</section>
+
+<section class="demo-section" id="demo">
+  <h2>Try it instantly with a demo account</h2>
+  <p class="demo-lead">Three accounts, each with months of recorded history. Password for all demo
+    accounts: <code>demo123</code></p>
+  <div class="demo-grid">
+    <form action="{{ url_for('demo_login', username='mercy') }}" method="get" class="demo-card">
+      <h4>Mercy Njeri</h4>
+      <p>Income KSh 30,000/mo &middot; rising entertainment spend &middot; over budget in 3 categories</p>
+      <button class="btn btn-sm btn-outline" type="submit">Log in as Mercy</button>
+    </form>
+    <form action="{{ url_for('demo_login', username='brian') }}" method="get" class="demo-card">
+      <h4>Brian Otieno</h4>
+      <p>Income KSh 60,000/mo &middot; high, consistent savings rate &middot; comfortably on budget</p>
+      <button class="btn btn-sm btn-outline" type="submit">Log in as Brian</button>
+    </form>
+    <form action="{{ url_for('demo_login', username='alice') }}" method="get" class="demo-card">
+      <h4>Alice Wambui</h4>
+      <p>Income KSh 25,000/mo &middot; sudden entertainment spending spike this month</p>
+      <button class="btn btn-sm btn-outline" type="submit">Log in as Alice</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

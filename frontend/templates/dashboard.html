@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+
+{% if not ctx.has_data %}
+<div class="empty-state">
+  <h2>No financial data yet</h2>
+  <p>Record your income and a few expenses and Kiasi will analyse your spending, flag budget
+    issues, and start forecasting.</p>
+  <div class="form-actions">
+    <a href="{{ url_for('income') }}" class="btn btn-primary">Record income</a>
+    <a href="{{ url_for('expenses') }}" class="btn btn-outline">Record an expense</a>
+  </div>
+</div>
+{% else %}
+
+<section class="hero-stat">
+  <div class="hero-stat-main">
+    <span class="hero-stat-label">Estimated available balance</span>
+    <span class="hero-stat-value">{{ currency }} {{ "{:,.0f}".format(ctx.estimated_available_balance) }}</span>
+    <span class="hero-stat-foot">Total recorded income minus total recorded expenses</span>
+  </div>
+  <div class="hero-stat-side">
+    <div class="stat-card">
+      <span class="stat-label">Savings rate</span>
+      <span class="stat-value rate-{{ 'good' if ctx.savings_rate >= 20 else ('ok' if ctx.savings_rate >= 0 else 'bad') }}">{{ "%.0f"|format(ctx.savings_rate) }}%</span>
+      <span class="stat-foot">Guideline: 20%+</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Next month forecast</span>
+      {% if ctx.expense_forecast.status == 'ok' %}
+      <span class="stat-value-sm">{{ currency }} {{ "{:,.0f}".format(ctx.expense_forecast.predicted_total) }}</span>
+      <span class="stat-foot">Confidence: {{ ctx.expense_forecast.confidence }}</span>
+      {% else %}
+      <span class="stat-value-sm">Not enough data</span>
+      <span class="stat-foot">Record another month</span>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="panel-grid">
+  <div class="panel">
+    <h3>Spending by category</h3>
+    <canvas id="categoryChart" height="200"></canvas>
+  </div>
+  <div class="panel">
+    <h3>Budget status</h3>
+    {% if not ctx.budget_status %}
+    <p>No budgets set yet. <a href="{{ url_for('budgets') }}">Set one</a> to track progress.</p>
+    {% else %}
+    {% for b in ctx.budget_status %}
+    <div class="budget-row">
+      <div class="budget-row-head">
+        <span>{{ b.category }}</span>
+        <span>{{ currency }} {{ "%.0f"|format(b.spent) }} / {{ currency }} {{ "%.0f"|format(b.limit) }}</span>
+      </div>
+      <div class="budget-bar"><div class="budget-bar-fill status-{{ b.status }}" style="width:{{ [b.percent_used, 100]|min }}%"></div></div>
+    </div>
+    {% endfor %}
+    {% endif %}
+  </div>
+</section>
+
+{% if ctx.unusual_spending or ctx.large_transactions %}
+<section class="panel alert-panel">
+  <h3>Flagged this month</h3>
+  {% for u in ctx.unusual_spending %}<div class="alert-row">{{ u.message }}</div>{% endfor %}
+  {% for t in ctx.large_transactions[:5] %}<div class="alert-row">{{ t.message }}</div>{% endfor %}
+</section>
+{% endif %}
+
+<section class="panel">
+  <h3>Recommendations</h3>
+  <ol class="plan-list">
+    {% for p in ctx.savings_plan.priorities %}<li>{{ p }}</li>{% endfor %}
+  </ol>
+</section>
+
+<section class="panel-grid">
+  <div class="panel">
+    <h3>50/30/20 guideline comparison</h3>
+    {% if ctx.fifty_thirty_twenty.available %}
+    <div class="split-row"><span>Needs</span><strong>{{ ctx.fifty_thirty_twenty.needs_pct }}%</strong><span class="split-guide">guideline ~50%</span></div>
+    <div class="split-row"><span>Wants</span><strong>{{ ctx.fifty_thirty_twenty.wants_pct }}%</strong><span class="split-guide">guideline ~30%</span></div>
+    <div class="split-row"><span>Savings</span><strong>{{ ctx.fifty_thirty_twenty.savings_pct }}%</strong><span class="split-guide">guideline ~20%</span></div>
+    {% else %}<p>Record income to see this comparison.</p>{% endif %}
+  </div>
+  <div class="panel">
+    <h3>Savings goal</h3>
+    {% if ctx.goal %}
+    <p><strong>{{ ctx.goal.label }}</strong> - {{ currency }} {{ "%.0f"|format(ctx.goal.target_amount) }}{% if ctx.goal.target_date %} by {{ ctx.goal.target_date }}{% endif %}</p>
+    {% set progress = (ctx.estimated_available_balance / ctx.goal.target_amount * 100) if ctx.goal.target_amount else 0 %}
+    <div class="budget-bar"><div class="budget-bar-fill status-ok" style="width:{{ [progress, 100]|min }}%"></div></div>
+    <p class="panel-sub">Estimated progress: {{ "%.0f"|format([progress, 100]|min) }}% of target, based on your current available balance.</p>
+    {% else %}
+    <p>No savings goal set yet. <a href="{{ url_for('budgets') }}">Set one</a>.</p>
+    {% endif %}
+  </div>
+</section>
+
+<div class="form-actions">
+  <a href="{{ url_for('report_pdf') }}" class="btn btn-outline">Download full PDF report</a>
+  <a href="{{ url_for('advisor') }}" class="btn btn-ghost">Ask the advisor about this</a>
+</div>
+
+<script type="application/json" id="dashboard-data">{{ ctx.category_totals | tojson }}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+{% if ctx.has_data %}<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>{% endif %}
+{% endblock %}

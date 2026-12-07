@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Budgets &amp; Goals{% endblock %}
+{% block content %}
+<section class="panel">
+  <h3>Monthly budgets</h3>
+  <p class="panel-sub">Set a monthly limit per category. Leave blank for categories you don't want
+    to track, or set to 0 to remove an existing budget.</p>
+  <form method="post">
+    <div class="budget-grid">
+      {% for c in categories %}
+      <label class="field">
+        <span>{{ c }} ({{ currency }})</span>
+        <input type="number" step="1" min="0" name="limit_{{ c }}" value="{{ current_budgets.get(c, '') }}" placeholder="No budget set">
+      </label>
+      {% endfor %}
+    </div>
+
+    <h3 class="goal-heading">Savings goal (optional)</h3>
+    {% if goal %}
+    <p class="panel-sub">Current goal: <strong>{{ goal.label }}</strong> - {{ currency }} {{ "%.0f"|format(goal.target_amount) }}{% if goal.target_date %} by {{ goal.target_date }}{% endif %}. Saving a new one below will track an additional goal.</p>
+    {% endif %}
+    <div class="form-grid-3">
+      <label class="field"><span>Goal label</span><input type="text" name="goal_label" placeholder="e.g. New laptop"></label>
+      <label class="field"><span>Target amount ({{ currency }})</span><input type="number" step="1" min="0" name="goal_amount" placeholder="e.g. 45000"></label>
+      <label class="field"><span>Target date (optional)</span><input type="date" name="goal_date"></label>
+    </div>
+
+    <div class="form-actions"><button type="submit" class="btn btn-primary">Save</button></div>
+  </form>
+</section>
+{% endblock %}

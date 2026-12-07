@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Kiasi{% endblock %} &middot; AI Personal Finance Agent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💰</text></svg>">
+</head>
+<body>
+<header class="topnav">
+  <a href="{{ url_for('landing') }}" class="brand">
+    <span class="brand-mark">K</span>
+    <span class="brand-text">
+      <span class="brand-name">Kiasi</span>
+      <span class="brand-sub">AI Finance Agent</span>
+    </span>
+  </a>
+
+  {% if current_user %}
+  <nav class="main-nav" id="mainNav">
+    <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' }}">Dashboard</a>
+    <a href="{{ url_for('income') }}" class="{{ 'active' if request.endpoint == 'income' }}">Income</a>
+    <a href="{{ url_for('expenses') }}" class="{{ 'active' if request.endpoint == 'expenses' }}">Expenses</a>
+    <a href="{{ url_for('budgets') }}" class="{{ 'active' if request.endpoint == 'budgets' }}">Budgets &amp; Goals</a>
+    <a href="{{ url_for('advisor') }}" class="{{ 'active' if request.endpoint == 'advisor' }}">Advisor Chat</a>
+  </nav>
+  <div class="nav-right">
+    <span class="nav-user">{{ current_user.full_name }}</span>
+    <a href="{{ url_for('logout') }}" class="btn btn-sm btn-outline">Log out</a>
+  </div>
+  {% else %}
+  <nav class="main-nav">
+    <a href="{{ url_for('login') }}">Log in</a>
+    <a href="{{ url_for('register') }}" class="btn btn-sm btn-primary">Register</a>
+  </nav>
+  {% endif %}
+  <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">&#9776;</button>
+</header>
+
+<main class="page">
+  {% include "_flash.html" %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+  <p>Kiasi &middot; AI Personal Finance Management Agent &middot; built for university practical demonstration</p>
+</footer>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,5 @@
+# Kiasi - AI Personal Finance Management Agent
+# Install with: pip install -r requirements.txt
+Flask>=3.0,<4.0
+Werkzeug>=3.0,<4.0
+reportlab>=4.0,<6.0
